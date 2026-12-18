@@ -1,0 +1,12 @@
+{
+  "title": "Exact Recovery Frontiers for Cross-Monotonic, Affine Sequential, and Core Cost Sharing",
+  "creators": [{"name": "Patel, Ronak", "affiliation": "Avon Labs"}],
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "A three-player family separates cross-monotonic recovery, affine sequential recovery and the core. Exact price-relaxation curves distinguish unrestricted and affine sequential offers. The paper includes finite inclusion certificates, symmetric games, size cutoffs and two services on the unit square. Lean proofs and an independent exact rational checker accompany the manuscript.",
+  "keywords": ["cost sharing", "cooperative games", "group-strategyproofness", "mechanism design", "Lean 4", "cross-monotonicity"],
+  "license": "cc-by-4.0",
+  "notes": "The manuscript is licensed under CC BY 4.0. Original software is distributed under the MIT License.",
+  "language": "eng",
+  "version": "1.0.0"
+}

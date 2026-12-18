@@ -1,0 +1,535 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+\hypersetup{pdftitle={Exact Recovery Frontiers for Cross-Monotonic, Affine Sequential, and Core Cost Sharing},pdfauthor={Ronak Patel}}
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\CM}{\mathrm{CM}}
+\newcommand{\Aff}{\mathrm{aff}}
+\newcommand{\Seq}{\mathrm{seq}}
+\newcommand{\Core}{\mathrm{core}}
+\newcommand{\bb}{\beta}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\tot}{X}
+\newcommand{\lean}[1]{\texttt{#1}}
+\setlength{\emergencystretch}{1.5em}
+\title{\Large\bfseries Exact Recovery Frontiers for Cross-Monotonic, Affine Sequential, and Core Cost Sharing}
+\author{Ronak Patel\\[-2pt]\small Avon Labs}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A sequential mechanism can recover any monotone cost exactly by charging
+successive marginal costs. What happens when a price may depend additively
+on earlier acceptances, but cannot respond to their joint occurrence?
+We compute the exact loss on a minimal three-player family with a single
+exceptional pair of cost $2<p\le3$. Cross-monotonic shares, affine sequential
+offers and grand-coalition core allocations have recovery rates $2/p$,
+$6/(p+4)$ and $1$. A seven-row certificate bounds affine recovery in every order.
+With a multiplicative price cap $r$, the sequential optimum becomes
+$\min\{1,(1+r)/p\}$ and the affine optimum becomes
+$\min\{6/(p+4),(1+r)/p\}$. We also derive an exact criterion for symmetric
+games and analyze a size cutoff for the cross-monotonicity cap.
+On the unit square, edge cover admits exactly $3/4$ recovery, a finite
+counterpart to the asymptotic limitation of Immorlica, Mahdian and
+Mirrokni. Rooted connectivity on the same square admits exact recovery. Lean verifies the bounds, witnesses, finite mechanism dynamics
+and coalition incentives.
+\end{abstract}
+
+\section{Introduction}
+Consider three clients paying one each in isolation. Two of them require
+an additional joint expense, which disappears when the third joins.
+A mechanism must decide who absorbs that expense and how the third
+client's price changes. The example exposes two distinct restrictions.
+A ceiling on price increases limits how much can be collected from the
+exceptional pair. Additivity in the acceptance history links revenue from
+that pair to revenue from the other two pairs, even if prices can rise
+without limit.
+
+We separate these restrictions by optimizing over three classes of share
+tables and comparing them with a cooperative benchmark. Our main result,
+Theorem~\ref{main}, gives matching upper bounds and posted prices
+throughout a two-parameter region. In particular, an unrestricted acyclic
+middle tier strictly below one is impossible under the stated monotonicity
+and budget assumptions. The distinction matters for interpreting the
+incentive guarantee. Every sequential construction below rules out a
+deviation strictly benefiting all deviators. The descending Moulin rule
+with cross-monotonic shares also rules out deviations with indifferent
+accomplices.
+
+\paragraph{Related work.}
+Moulin~\cite{moulin} and Moulin and Shenker~\cite{ms} developed
+coalition-proof cost sharing and its submodular applications. The
+cooperative counterpart of exact cross-monotonic sharing is a population
+monotonic allocation scheme with the cost convention. For dual descriptions under
+the payoff convention, see Sprumont~\cite{spr} and Norde and
+Reijnierse~\cite{nr}.
+Jain and Vazirani~\cite{jv} connect approximation algorithms with cooperative
+games. Immorlica, Mahdian and Mirrokni~\cite{imm} develop upper bounds
+against arbitrary cross-monotonic schemes, including edge-cover bounds.
+Our finite certificates use elementary linear combinations. We make
+no priority claim for the duality principle, averaging, or the
+Moulin and ordered-marginal arguments.
+
+Mehta, Roughgarden and Sundararajan~\cite{mrs} allow offers at different
+times. With distinct fixed times, deleting a later player leaves an
+earlier price unchanged. Fixed times give a special case of the singleton acyclic mechanisms of Brenner
+and Sch\"afer~\cite{bs}. We impose an additional affine restriction.
+Its aggregate revenue is a two-additive set function in the terminology
+of Grabisch and Miranda~\cite{gm}. Our optimization also enforces
+nonnegative individual prices and two-sided revenue inequalities on
+every coalition. The proposed contribution is the joint exact comparison,
+including the constrained sequential frontier, the explicit finite
+certificates and their formal verification. We make no claim of a first
+formalization or an exhaustive classification of previously studied games.
+
+\section{Model and mechanism guarantees}
+Let $N$ be finite, with $c(\varnothing)=0$ and $c(S)\le c(T)$ whenever
+$S\subseteq T$. Write $x_{Si}\ge0$ for the share of $i\in S$ and set
+outsider payments to zero. Define $\tot(S)=\sum_{i\in S}x_{Si}$. At recovery
+$\bb\in[0,1]$ we require
+\begin{equation}\label{budget}
+ \bb c(S)\le \tot(S)\le c(S)\qquad(S\subseteq N).
+\end{equation}
+Thus overcharging is excluded and an outside subsidy may cover the shortfall.
+For $r=1+\varepsilon\ge1$, write $R_r$ for
+\begin{equation}\label{cap}
+ x_{Ti}\le r x_{Si}\qquad(i\in S\subseteq T).
+\end{equation}
+Write $B(r)$ for the largest recovery under $R_r$ and
+$\bb_{\CM}=B(1)$. All optima stated below come with witnesses.
+The core benchmark maximizes $\bb\in[0,1]$ subject to a single vector
+$a\ge0$ satisfying $a(S)\le c(S)$ and $a(N)\ge\bb c(N)$, where
+$a(S)=\sum_{i\in S}a_i$. It imposes no lower bound on proper coalitions.
+At recovery one this is the usual cost core. For the classical balancedness
+criterion for core nonemptiness, see Bondareva~\cite{bond} and
+Shapley~\cite{shapley}. Monotonicity forces any
+efficient core vector to have $a_i\ge c(N)-c(N\setminus\{i\})\ge0$.
+
+Clients have private values $v_i$ and utilities $v_i-x_{Si}$ if served,
+zero otherwise. A deviation by $C$ keeps reports outside $C$ fixed.
+Strong group-strategyproofness (SGSP) forbids weak gains for every
+member and a strict gain for one. Weak group-strategyproofness (WGSP)
+forbids strict gains for all members of a nonempty coalition. Ties accept.
+We impose \eqref{budget} on the entire share table, including any entries
+that a restricted bid domain might make unreachable.
+
+\begin{thm}[Moulin rule]\label{moulin}
+Under $R_1$, start at $N$ and simultaneously delete every player whose
+bid is below the current share. The rule terminates at the unique greatest
+affordable coalition. With nonnegative shares it is individually rational
+at truth, makes no positive transfers and inherits \eqref{budget}.
+It is SGSP.
+\end{thm}
+\begin{proof}
+A strict step reduces cardinality. If an affordable $T$ is contained in
+the current set, each of its members faces a price at most the price in
+$T$, so it survives the step. At termination the survivors are themselves
+affordable, proving greatestness. The payment and utility assertions
+follow directly. Let $S$ be the truthful outcome and $T$ a deviating
+outcome with weak gains throughout $C$. Every served deviator has
+nonnegative true utility by individual rationality and the weak-gain
+assumption. Served outsiders bid truthfully. Thus $T$ is affordable at
+truth and $T\subseteq S$. Retained clients pay weakly more and excluded
+clients obtain zero. No member can gain strictly.
+\end{proof}
+
+Fix a strict order and write $P_i(S)=\{j\in S:j<i\}$. A sequential
+offer $q_i(A)$ depends only on the earlier acceptances $A$. Its table is
+$x_{Si}=q_i(P_i(S))$. The affine subclass requires
+\begin{equation}\label{aff}
+ q_i(A)=a_i+\sum_{j\in A}d_{ij}.
+\end{equation}
+The adjustments may have either sign. Every resulting offer must be
+nonnegative. Denote the optimal recoveries under \eqref{cap} by
+$B_{\Seq}(r)$ and $B_{\Aff}(r)$, optimizing over orders as well as prices.
+Use $\bb_{\Seq},\bb_{\Aff}$ when \eqref{cap} is dropped.
+
+\begin{thm}[Sequential exactness]\label{seq}
+Every sequential rule is WGSP. For every monotone game,
+$\bb_{\Seq}=1$. Consequently every class containing these rules, including
+unrestricted acyclic offers, also attains one.
+\end{thm}
+\begin{proof}
+Process the players in order. At each step the previous acceptances
+determine the offer, and the bid determines acceptance. This constructs
+the outcome. Before the first member of a deviating coalition, reports
+agree. A first disagreement in decisions before that member would have
+identical histories and identical reports, which is impossible. The
+first member therefore faces the same price and cannot strictly improve
+over truthful acceptance or refusal. Now set
+$q_i(A)=c(A\cup\{i\})-c(A)$. Monotonicity gives nonnegativity.
+Along the ordered members of any $S$ the payments telescope to $c(S)$.
+In the acyclic framework of Mehta, Roughgarden and
+Sundararajan~\cite{mrs}, distinct fixed times order the offers.
+Deleting a later player changes neither the time nor the acceptance
+history on which an earlier price depends.
+\end{proof}
+
+\begin{prop}[Submodular costs and paths]\label{tree}
+Under diminishing returns, ordered marginal prices satisfy $R_1$ and
+recover the cost exactly. This includes rooted tree connectivity with
+nonnegative edge lengths and intermediate vertices available.
+\end{prop}
+\begin{proof}
+For $S\subseteq T$ and $i\in S$, $P_i(S)\subseteq P_i(T)$ and neither
+contains $i$. Diminishing returns gives the required comparison of the
+two increments. For rooted paths write $D_e$ for the players whose paths
+use $e$. Then $c(S)=\sum_e w_e\ind\{S\cap D_e\ne\varnothing\}$.
+Each edge contributes its length to a marginal precisely when newly
+activated. Enlarging the prior set can only remove such contributions.
+\end{proof}
+
+\section{A minimal strict comparison}
+Let $N=\{0,1,2\}$, write $01$ for $\{0,1\}$ and use the same convention
+for other coalitions. Define
+\[
+ c_p(S)=\begin{cases}p&S=01,\\ |S|&S\ne01,\end{cases}
+ \qquad 2\le p\le3 .
+\]
+These costs are monotone since the exceptional pair lies between its
+singletons and the grand coalition.
+
+\begin{thm}[Three recovery frontiers]\label{main}
+For every $r\ge1$ and $2\le p\le3$,
+\begin{align*}
+ B(r)&=\min\{1,2r/p\},\\
+ B_{\Seq}(r)&=\min\{1,(1+r)/p\},\\
+ B_{\Aff}(r)&=\min\{6/(p+4),(1+r)/p\}.
+\end{align*}
+For $2<p\le3$ the uncapped affine comparison is strict,
+\[
+ \bb_{\CM}=\frac2p < \bb_{\Aff}=\frac6{p+4}
+ < \bb_{\Core}=\bb_{\Seq}=1.
+\]
+Three players are necessary for this comparison.
+\end{thm}
+\begin{proof}
+The all-ones core allocation charges $|S|$ to each $S$ and exhausts the
+grand cost. Under $R_r$ the singleton upper bounds give $\tot(01)\le2r$.
+Charge one everywhere except in $01$, where each pays $\min\{r,p/2\}$.
+The exceptional shares lie between one and $r$, proving feasibility.
+In a sequential order the earlier member of $01$ faces its singleton
+price, so $\tot(01)\le1+r$.
+
+For the additional affine obstruction, summing \eqref{aff} gives
+\begin{equation}\label{identity}
+ \tot(01)+\tot(02)+\tot(12)=\tot(012)+\tot(0)+\tot(1)+\tot(2).
+\end{equation}
+On both sides each intercept occurs twice and each directed pair
+adjustment once if its source precedes its recipient, zero times otherwise.
+Taking lower budgets on the left and upper budgets on the right gives
+$\bb(p+4)\le6$. This argument requires no symmetry, sign restriction on
+adjustments or choice of order.
+
+For the matching constructions use order $0,1,2$. Player 0 pays one.
+Player 1 pays $t-1$ if 0 accepted and one otherwise. In the unrestricted
+sequential case set $t=\min\{p,1+r\}$. Player 2 pays $3-t$ if both
+accepted and one otherwise. The pair $01$ pays $t$ and all other budgets
+are exact. Only player 1 can see a price increase, bounded by $r$.
+
+For affine offers choose $t=\min\{6p/(p+4),1+r\}$ and charge player 2
+\[
+ 1+\frac{2-t}{2}|A|.
+\]
+Here $2\le t\le p\le3$, so every price is nonnegative, and the same
+cap argument applies. Singletons pay one, $01$ pays $t$, the other
+pairs pay $3-t/2$ each and the grand coalition pays three. Those two
+pair totals are at most two. Their lower bounds at $\bb=t/p$ are
+equivalent to $3-t/2\ge2t/p$, exactly the restriction $t\le6p/(p+4)$.
+This proves attainment. Dropping the cap leaves the seven-row bound
+unchanged. Both strict inequalities reduce to $p>2$. With at most two
+players each preceding history has at most one member, so any marginal
+offer can be represented by its empty-history price and the change
+caused by the sole predecessor. Theorem~\ref{seq} then gives affine
+recovery one.
+\end{proof}
+
+\begin{cor}[Thresholds]\label{threshold}
+At $p=3$ the three benchmark recoveries are $2/3,6/7,1$.
+For general $p$ exact recovery first occurs at $\varepsilon=p/2-1$
+for unrestricted share tables and $\varepsilon=p-2$ for sequential
+tables. For $p>2$ no relaxation restores affine exactness.
+\end{cor}
+\begin{proof}
+Substitute $r=1+\varepsilon$ in Theorem~\ref{main} and solve each
+inequality at recovery one.
+\end{proof}
+
+The comparison concerns optimal values on one family. The affine
+class need not contain a given cross-monotonic table. In particular,
+the unrestricted share construction at $p=3,r=3/2$ asks both members
+of the exceptional pair to pay $3/2$. Either possible first member
+would then have to pay more than its singleton price.
+
+\section{Certificates and size restrictions}
+A useful certificate keeps the lower and upper budget multipliers
+separate. Index an inclusion arc by $(S,T,i)$ with $i\in S\subset T$.
+For a coordinate $(S,i)$ let $I_{Si}$ and $O_{Si}$ denote the total
+incoming and outgoing arc weights.
+
+\begin{thm}[Inclusion certificate]\label{dual}
+Let $y,z$ be nonnegative coalition weights and $w$ nonnegative arc
+weights. If $z_S\le y_S+I_{Si}-rO_{Si}$ for every $i\in S$, then
+every feasible table satisfies
+\[
+ \bb\sum_S z_Sc(S)\le\sum_S y_Sc(S).
+\]
+A positive denominator gives a numerical bound.
+\end{thm}
+\begin{proof}
+Multiply each coordinate inequality by $x_{Si}$ and sum. The arc terms
+are $\sum_{S,T,i}w_{STi}(x_{Ti}-r x_{Si})\le0$. Use the lower budgets
+with $z$ and the upper budgets with $y$. Equivalently, evaluate the
+linear forms on each unit coordinate and extend by nonnegative linearity.
+\end{proof}
+For the exceptional pair, put unit lower weight on $01$, weight $r$ on
+each of its singleton upper budgets and unit flow from each singleton
+to its pair coordinate. This gives $2r/p$. When this ratio exceeds one,
+equal upper and lower weights on any positive-cost set give the tight
+bound one. The general result is weak duality. Tightness below follows
+from explicit feasible tables and certificates.
+
+\begin{thm}[Symmetric tables]\label{radial}
+Suppose $c(S)=|S|f(|S|)$ with $f\ge0$ and $n=|N|$. For $0\le b\le1$,
+recovery $b$ under $R_r$ is feasible exactly when
+\begin{equation}\label{radialineq}
+ b f(t)\le r f(s)\qquad(1\le s\le t\le n).
+\end{equation}
+Consequently $B(r)$ is the minimum of one and all ratios
+$r f(s)/f(t)$ in \eqref{radialineq} with $f(t)>0$.
+\end{thm}
+\begin{proof}
+Fix $T$ of size $t$. For each $s$-subset $S$ the prices in $T$ satisfy
+$\sum_{i\in S}x_{Ti}\le r\tot(S)\le rsf(s)$. Repeatedly remove a player
+with minimum $T$-price until $s$ remain. The average of the fixed prices
+cannot decrease. Hence $\tot(T)/t\le r f(s)$. In certificate form for
+$s<t$, weight the lower budget of $T$ by one and every arc
+$(S,T,i)$ by $1/\binom{t-1}{s-1}$, with upper weight $r$ times this
+quantity on each $S$. Each target receives one unit.
+
+Conversely let $m_t=\min_{1\le s\le t} f(s)$ and charge
+$u_t=\min\{f(t),rm_t\}$ per member. Equation~\eqref{radialineq} gives
+$b f(t)\le u_t\le f(t)$. If $s\le t$ then $u_t\le rm_t\le rm_s\le r u_s$.
+This proof permits zero costs without division.
+\end{proof}
+
+Restricting only the difference $|T\setminus S|$ to one in $R_1$
+already gives every inclusion by chaining. Instead let $B_k(r)$ enforce
+\eqref{cap} only for $|T|\le k$, retaining all budget constraints.
+Here $k$ limits the size of the receiving coalition in a price comparison.
+
+\begin{prop}[Size cutoff for the cap]\label{ramp}
+For $2\le h\le n$ let $c(S)=|S|$ below size $h$ and $2|S|$
+from size $h$ onwards. Then
+\[
+ B_k(r)=\begin{cases}
+ 1 & k<h,\\
+ \min\{1,r/2\} & k\ge h .
+ \end{cases}
+\]
+Every adjacent change of cutoff from $h-1$ to $h$ is strict for $r<2$
+on a suitable game. At $h=n=2$ this gives a smallest non-submodular
+obstruction to exact cross-monotonic recovery.
+\end{prop}
+\begin{proof}
+Charge one below $h$, $\min\{r,2\}$ from $h$ through $k$,
+and two at sizes at least $h$ above $k$. All applicable price ratios
+are at most $r$. If $h\le k$, each member of an $h$-set pays at most
+$r$ by comparison with its singleton. If $h>k$ the displayed prices
+recover all costs exactly. At $n=h=2$ the second marginal is three
+and the first is one. On at most one player diminishing returns holds
+because the two prior sets must be equal.
+\end{proof}
+
+\begin{prop}[Zero-cost obstruction]\label{zero}
+Two zero-cost singletons with joint cost one have $B(r)=0$ for every
+finite $r\ge1$.
+\end{prop}
+\begin{proof}
+Both singleton prices vanish, so \eqref{cap} forces both pair prices
+to vanish. The zero table attains zero.
+\end{proof}
+Thus even a symmetric game may fail to recover its cost for every finite
+cap. The per-member cost profile matters. For constant positive cost on
+nonempty sets, equal division gives decreasing shares and exact recovery.
+This rules out a universal upper bound of $1/H_n$ on recovery, since
+$H_n=\sum_{j=1}^n 1/j>1$ for $n>1$.
+
+\section{Two services on the unit square}
+A graph alone does not specify a cost game. We give two explicit
+conventions. In the first, a unit link connects its endpoints to each
+other. Each requested vertex must have at least one incident purchased
+link. In the second, every requested vertex must be connected by a path
+to a common depot.
+
+The square is $K_{2,2}$. Its exact edge-cover value $3/4$ at $r=1$
+complements the asymptotic result of Immorlica, Mahdian and
+Mirrokni~\cite{imm}. On sufficiently large $K_{m,m}$, no cross-monotonic
+scheme can guarantee $1/2+\varepsilon$ recovery for a fixed
+$\varepsilon>0$.
+
+\begin{thm}[Cycle edge cover]\label{cycle}
+For vertices $0,1,2,3$ in cyclic order, let $c(S)$ be the minimum number
+of cycle edges covering $S$. Then
+\[
+ B(r)=\min\{1,3r/4\},\qquad \bb_{\CM}=3/4,\qquad
+ \varepsilon^\star=1/3 .
+\]
+\end{thm}
+\begin{proof}
+A singleton or adjacent pair costs one. An opposite pair, a triple and
+the full square cost two, since one edge fails and two opposite edges
+suffice. Charge one per member of a singleton or opposite pair, one half
+in an adjacent pair or the full set, and $\min\{r/2,2/3\}$ in a triple.
+Every proper predecessor of a triple charges at least one half. A price
+of one occurs only on sets whose nonempty subsets also charge one.
+These facts prove the cap, and only the triples can fall short.
+
+Give each triple lower weight one. It induces a path of length two.
+For each endpoint send unit weight from its unique incident pair in
+that path to its triple coordinate. For the center send one half from
+each incident pair. Each directed pair coordinate supplies one unit
+when it is an endpoint and one half when it is a center. Thus every
+adjacent pair receives upper weight $3r/2$. Theorem~\ref{dual} gives
+$8\bb\le6r$, including for asymmetric tables. The threshold follows
+by solving $3r/4\ge1$.
+\end{proof}
+
+\begin{prop}[Rooted connectivity]\label{root}
+On the unit square with depot 3, the cost of connecting the requested
+nonroot vertices $S$ to the depot is $|S|$, except that $\{1\}$ costs
+two. This game violates diminishing returns but has $\bb_{\CM}=1$.
+The conclusion holds with a fourth player located at the depot.
+\end{prop}
+\begin{proof}
+A connected tree containing the depot and $|S|$ other vertices needs
+at least $|S|$ links. An adjacent singleton, any two nonroot vertices
+together with the depot, and the full square meet this bound. Vertex 1
+alone needs a two-edge path. Charge each nonroot player one except for
+that singleton, which pays two. These prices only decrease on inclusion.
+A player at the depot pays zero and leaves the other prices unchanged.
+Adding 0 to $\{1\}$ costs zero, while adding it to $\{1,2\}$ costs one.
+This proves the failure of diminishing returns.
+\end{proof}
+\paragraph{Metric observation (outside Lean).}
+The same displayed costs hold for the minimum spanning tree on the
+depot and the requested vertices in the shortest-path metric. The sole
+two-edge singleton path becomes a single metric edge of length two.
+The strict gap of Theorem~\ref{cycle} concerns edge cover.
+
+\section{Verification and formalization mapping}
+All declaration names below have namespace \lean{Sharing}. Recovery
+equalities are expressed by an attaining table and a bound quantified
+over every competing table. Shares in Lean have arbitrary off-coalition
+entries, and \lean{pay} masks them to zero. The decreasing recursion
+uses coalition cardinality. The sequential relation \lean{Run} specifies
+the decision at every position, and \lean{runExists} constructs an
+outcome for every bid vector. Ordered marginal prices use a linear order on the players.
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.30\linewidth}>{\raggedright\arraybackslash}p{.65\linewidth}@{}}
+\toprule
+Paper result & Lean declarations within \lean{Sharing}\\
+\midrule
+Theorem~\ref{moulin}, descending rule &
+\lean{greatest}, \lean{outcome}, \lean{strongGSP}\\
+Theorem~\ref{seq}, sequential offers &
+\lean{runExists}, \lean{weakGSP}, \lean{unrestricted}, \lean{marginalBB}\\
+Proposition~\ref{tree}, exactness &
+\lean{submodularExact}, \lean{treeExact}\\
+Theorem~\ref{main}, frontiers &
+\lean{spikeGame}, \lean{spikeLower}, \lean{spikeUpper}, \lean{sequentialUpper},
+\lean{sequentialFrontier}, \lean{affineUpper}, \lean{orderBound},
+\lean{affineCapUpper}, \lean{affineFrontier}, \lean{hierarchy}, \lean{smallExact}\\
+Corollary~\ref{threshold}, thresholds &
+\lean{strictNumbers}, \lean{spikeThreshold}, \lean{sequentialUpper},
+\lean{sequentialThreshold}, \lean{orderBound}\\
+Theorem~\ref{dual}, certificate &
+\lean{coordinateDual}, \lean{chainDual}, \lean{massExpansion}, \lean{chargeExpansion}\\
+Theorem~\ref{radial}, symmetric tables &
+\lean{averageBound}, \lean{radialUpper}, \lean{radialLower}\\
+Proposition~\ref{ramp}, cutoff &
+\lean{rampGame}, \lean{rampLower}, \lean{rampUpper}, \lean{twoPlayerGap}, \lean{submodularSmall}\\
+Proposition~\ref{zero}, zero costs & \lean{noFiniteRepair}, \lean{zeroAttained}\\
+Theorem~\ref{cycle}, edge cover &
+\lean{edgeMinimum}, \lean{squareGame}, \lean{squareLower}, \lean{squareUpper}, \lean{squareThreshold}\\
+Proposition~\ref{root}, depot &
+\lean{rootedMinimum}, \lean{rootedExact}, \lean{rootedNotDR}, \lean{rootLift}, \lean{squareRootFour}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For Corollary~\ref{threshold}, \lean{sequentialThreshold} proves the
+equivalence for $0<1<2$. Its necessity in every order follows from
+\lean{sequentialUpper}, which even permits tied ranks. Neither
+\lean{affineCapUpper} nor \lean{spikeUpper} requires nonnegative shares.
+The proof of \lean{treeExact} applies to arbitrary weighted coverage
+functions with nonnegative weights.
+
+\paragraph{Reproduction.}
+The primary checker (\lean{verify\_primary.py}) performs 943,472 exact
+checks. Independently, \lean{verify\_independent.py} uses rational
+linear programming to check primal and dual feasibility and equality
+of objectives. Its 518,834 checks (\lean{independent.log}) include
+finite bid grids and negative controls. Lean proves the incentive
+statements for arbitrary real bids.
+
+\clearpage
+\section{Scope and limitations}
+The three-tier comparison concerns affine sequential prices, a specified
+subclass of weakly group-strategyproof offers. General acyclic mechanisms
+admit exact recovery here. A core allocation concerns only the grand
+coalition's recovery. The results do not assert a nesting of mechanism
+classes, an efficiency bound or a characterization of all SGSP rules.
+Relaxing cross-monotonicity alone gives no incentive theorem for the
+descending mechanism. The size cutoff concerns share comparisons and
+does not limit the number of deviators. The dual theorem verifies finite
+certificates without a general strong-duality or computational-complexity
+claim. Tree connectivity uses the union of rooted paths and permits
+intermediate vertices. The formal tree result starts from the path
+incidence representation. The square calculations use explicit finite
+edge sets. The identification of fixed-time offers with a special case
+of acyclic mechanisms and the metric spanning-tree observation are
+outside the Lean proofs.
+
+\begin{thebibliography}{10}
+\bibitem{bond} O. N. Bondareva. Some applications of linear programming
+methods to the theory of cooperative games. \emph{Problemy Kibernetiki}
+10, 119--139, 1963 (in Russian).
+\bibitem{bs} J. Brenner and G. Sch\"afer.
+Singleton acyclic mechanisms and their applications to scheduling problems.
+In \emph{Algorithmic Game Theory}, LNCS 4997, 315--326, 2008.
+\bibitem{gm} M. Grabisch and P. Miranda.
+A study of the structure of the $k$-additive core. \emph{RIMS K\^oky\^uroku} 1585,
+135--146, 2008.
+\bibitem{imm} N. Immorlica, M. Mahdian and V. S. Mirrokni.
+Limitations of cross-monotonic cost-sharing schemes.
+\emph{ACM Transactions on Algorithms} 4(2), 2008.
+\href{https://doi.org/10.1145/1361192.1361201}{doi:10.1145/1361192.1361201}.
+\bibitem{jv} K. Jain and V. V. Vazirani.
+Applications of approximation algorithms to cooperative games.
+In \emph{Proceedings of STOC}, 364--372, 2001.
+\bibitem{mrs} A. Mehta, T. Roughgarden and M. Sundararajan.
+Beyond Moulin mechanisms. \emph{Games and Economic Behavior}
+67(1), 125--155, 2009.
+\bibitem{moulin} H. Moulin. Incremental cost sharing: Characterization
+by coalition strategy-proofness. \emph{Social Choice and Welfare}
+16(2), 279--320, 1999.
+\bibitem{ms} H. Moulin and S. Shenker. Strategyproof sharing of
+submodular costs: Budget balance versus efficiency.
+\emph{Economic Theory} 18(3), 511--533, 2001.
+\bibitem{nr} H. Norde and H. Reijnierse. A dual description of the class
+of games with a population monotonic allocation scheme.
+\emph{Games and Economic Behavior} 41(2), 322--343, 2002.
+\bibitem{shapley} L. S. Shapley. On balanced sets and cores.
+\emph{Naval Research Logistics Quarterly} 14(4), 453--460, 1967.
+\bibitem{spr} Y. Sprumont. Population monotonic allocation schemes
+for cooperative games with transferable utility.
+\emph{Games and Economic Behavior} 2(4), 378--394, 1990.
+\end{thebibliography}
+\end{document}

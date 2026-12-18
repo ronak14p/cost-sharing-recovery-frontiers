@@ -1,0 +1,16 @@
+affine columns: 270
+affine duals: 30
+budgets: 50680
+core: 5
+inclusions: 698511
+monotonicity: 16986
+negative controls: 956
+nonnegative: 162452
+normalization: 28
+offer consistency: 840
+rooted orders: 24
+sequential ceilings: 70
+strong deviations: 1701
+tight duals: 713
+weak deviations: 10206
+PASS 943472 checks

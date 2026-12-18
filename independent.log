@@ -1,0 +1,53 @@
+B(r) table: 54
+B_aff(r): 54
+B_seq(r): 54
+Moulin SGSP: 2
+Moulin greatest: 300
+constant cost exact: 1
+core benchmark: 6
+deviations scanned: 463929
+headline 2/3,6/7,1: 1
+lp dual feasibility: 12734
+lp primal feasibility: 36193
+lp primal value: 1190
+lp strong duality: 1190
+negative controls: 29
+ramp B_k(r): 56
+ramp monotone: 6
+rooted CM exact: 1
+rooted MST remark: 8
+rooted costs: 8
+rooted depot player: 1
+rooted monotone: 1
+rooted not DR: 1
+sequential WGSP: 4
+sequential consistency: 864
+seven-row bound: 3
+seven-row identity: 162
+share4 CM: 108
+small affine exact: 61
+spike certificate: 9
+spike monotone: 6
+square certificate: 20
+square costs: 16
+square frontier: 6
+square monotone: 1
+square threshold: 2
+strict hierarchy: 5
+symmetric certificate: 5
+symmetric criterion: 120
+thresholds: 27
+two-player gap: 1
+uncapped affine: 6
+uncapped sequential: 6
+witness aff affine form: 140
+witness aff budget: 160
+witness aff cap: 300
+witness aff nonneg: 240
+witness aff value: 20
+witness seq budget: 160
+witness seq cap: 300
+witness seq nonneg: 240
+witness seq value: 20
+zero obstruction: 3
+PASS 518834 checks
